@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>자리배치 프로그램</title>
+	<style>
+		body {
+			background: #f5f6fa;
+			font-family: 'Segoe UI', Arial, sans-serif;
+			margin: 0;
+			padding: 0;
+		}
+		.container {
+			max-width: 500px;
+			margin: 40px auto;
+			background: #fff;
+			border-radius: 12px;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+			padding: 32px 24px 24px 24px;
+		}
+		.board {
+			text-align: center;
+			font-size: 1.2rem;
+			margin-bottom: 12px;
+			color: #636e72;
+		}
+		.desk {
+			width: 60px;
+			height: 60px;
+			background: #dfe6e9;
+			border-radius: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.1rem;
+			margin: 4px;
+			box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+		}
+		.seats {
+			display: grid;
+			grid-template-columns: repeat(5, 60px);
+			grid-gap: 4px;
+			justify-content: center;
+			margin-bottom: 24px;
+		}
+		.controls {
+			display: flex;
+			justify-content: center;
+			gap: 16px;
+			margin-bottom: 16px;
+		}
+		button {
+			background: #0984e3;
+			color: #fff;
+			border: none;
+			padding: 10px 22px;
+			border-radius: 6px;
+			font-size: 1rem;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+		button:hover {
+			background: #74b9ff;
+		}
+		.message {
+			text-align: center;
+			font-size: 1.1rem;
+			color: #00b894;
+			min-height: 28px;
+			margin-bottom: 8px;
+		}
+		.animate {
+			animation: blink 0.7s linear infinite;
+		}
+		@keyframes blink {
+			0%, 100% { opacity: 1; }
+			50% { opacity: 0.3; }
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<div class="board">🧑‍🏫 칠판 & 교탁</div>
+		<div class="seats" id="seats"></div>
+		<div class="controls">
+			<button onclick="shuffleSeats()">자리 바꿈</button>
+			<button onclick="resetSeats()">리셋</button>
+		</div>
+		<div class="message" id="message"></div>
+	</div>
+	<script>
+		const seatCount = 25;
+		let initialSeats = Array.from({length: seatCount}, (_, i) => i + 1);
+		let seats = [...initialSeats];
+		let shuffleTimeout = null;
+
+		function renderSeats() {
+			const seatsDiv = document.getElementById('seats');
+			seatsDiv.innerHTML = '';
+			seats.forEach(num => {
+				const desk = document.createElement('div');
+				desk.className = 'desk';
+				desk.textContent = num;
+				seatsDiv.appendChild(desk);
+			});
+		}
+
+		function shuffleSeats() {
+			showMessage('자리를 바꾸고 있습니다...', true);
+			let count = 0;
+			shuffleTimeout = setInterval(() => {
+				seats = shuffleArray(seats);
+				renderSeats();
+				count++;
+				if (count >= 7) { // 약 5초 (7*700ms)
+					clearInterval(shuffleTimeout);
+					showMessage('자리 바꿈 완료!', false);
+				}
+			}, 700);
+		}
+
+		function resetSeats() {
+			if (shuffleTimeout) clearInterval(shuffleTimeout);
+			seats = [...initialSeats];
+			renderSeats();
+			showMessage('초기 자리로 돌아갑니다.', false);
+		}
+
+		function showMessage(msg, animate) {
+			const messageDiv = document.getElementById('message');
+			messageDiv.textContent = msg;
+			if (animate) {
+				messageDiv.classList.add('animate');
+			} else {
+				messageDiv.classList.remove('animate');
+			}
+		}
+
+		function shuffleArray(array) {
+			let arr = [...array];
+			for (let i = arr.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[arr[i], arr[j]] = [arr[j], arr[i]];
+			}
+			return arr;
+		}
+
+		// 초기 렌더링
+		renderSeats();
+	</script>
+</body>
+</html>
